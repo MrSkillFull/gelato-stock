@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,7 +41,7 @@ fun AppNavigation(
             .testTag("app-navigation"),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 3.dp,
-        windowInsets = WindowInsets(0, 0, 0, 0)
+        windowInsets = NavigationBarDefaults.windowInsets
     ) {
         val navItems = listOf(
             NavigationDestination(3, "Vendas", Icons.Outlined.PointOfSale),
@@ -67,7 +68,10 @@ fun AppNavigation(
                 label = {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(

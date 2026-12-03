@@ -1,7 +1,10 @@
 package com.flstudios.a2lopes.presentation.settings
 
 import androidx.lifecycle.*
+import com.flstudios.a2lopes.domain.model.AppFontScale
+import com.flstudios.a2lopes.domain.model.AppThemeMode
 import com.flstudios.a2lopes.domain.model.SettingsRules
+import com.flstudios.a2lopes.domain.repository.AppearanceRepository
 import com.flstudios.a2lopes.domain.repository.SettingsRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -15,13 +18,38 @@ data class SettingsUiState(
     val error: String? = null,
     val loadError: String? = null,
     val message: String? = null,
+    val themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    val fontScale: AppFontScale = AppFontScale.NORMAL,
 )
 
-class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
-    private val mutable = MutableStateFlow(SettingsUiState())
+class SettingsViewModel(
+    private val repository: SettingsRepository,
+    private val appearanceRepository: AppearanceRepository? = null,
+) : ViewModel() {
+    private val mutable = MutableStateFlow(
+        appearanceRepository?.settings?.value?.let {
+            SettingsUiState(themeMode = it.themeMode, fontScale = it.fontScale)
+        } ?: SettingsUiState()
+    )
     val state = mutable.asStateFlow()
     private var observation: Job? = null
-    init { reload() }
+
+    init {
+        reload()
+        appearanceRepository?.let { repo ->
+            viewModelScope.launch {
+                repo.settings.collect { appearance ->
+                    mutable.update {
+                        it.copy(
+                            themeMode = appearance.themeMode,
+                            fontScale = appearance.fontScale
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun reload() {
         observation?.cancel()
         mutable.update { it.copy(loading = true, loadError = null) }
@@ -34,9 +62,23 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
             catch (_: Exception) { mutable.update { it.copy(loading = false, loadError = "Não foi possível carregar a configuração. Tente novamente.") } }
         }
     }
+
     fun change(value: String) {
         if (!state.value.busy) mutable.update { it.copy(input = value, dirty = true, error = null, message = null) }
     }
+
+    fun selectThemeMode(mode: AppThemeMode) {
+        if (state.value.busy) return
+        appearanceRepository?.setThemeMode(mode)
+        mutable.update { it.copy(themeMode = mode) }
+    }
+
+    fun selectFontScale(scale: AppFontScale) {
+        if (state.value.busy) return
+        appearanceRepository?.setFontScale(scale)
+        mutable.update { it.copy(fontScale = scale) }
+    }
+
     fun save() {
         val current = state.value
         if (current.busy || current.loading || current.loadError != null) return
@@ -52,10 +94,14 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
             finally { mutable.update { it.copy(busy = false) } }
         }
     }
-    class Factory(private val repository: SettingsRepository) : ViewModelProvider.Factory {
+
+    class Factory(
+        private val repository: SettingsRepository,
+        private val appearanceRepository: AppearanceRepository? = null,
+    ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             require(modelClass.isAssignableFrom(SettingsViewModel::class.java))
-            @Suppress("UNCHECKED_CAST") return SettingsViewModel(repository) as T
+            @Suppress("UNCHECKED_CAST") return SettingsViewModel(repository, appearanceRepository) as T
         }
     }
 }

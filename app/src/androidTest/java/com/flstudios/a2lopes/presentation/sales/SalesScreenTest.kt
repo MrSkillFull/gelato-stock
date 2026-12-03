@@ -110,4 +110,18 @@ class SalesScreenTest {
         assertEquals(1L, saleCount())
         assertEquals(1L, runBlocking { db.stockDao().quantity(coco) })
     }
+
+    @Test fun emptyCartMessageAppearsOnlyWhenProductsAreAvailable() {
+        tab("Vendas")
+        compose.onNodeWithText("🛒 Carrinho vazio. Toque em um sabor acima para adicionar.").assertIsDisplayed()
+
+        runBlocking {
+            db.flavorDao().update(FlavorEntity(id = coco, name = "Coco", defaultPriceCents = 550, active = false))
+            db.flavorDao().update(FlavorEntity(id = morango, name = "Morango", active = false))
+        }
+        compose.waitUntil(timeoutMillis = 5_000) { sales.state.value.products.isEmpty() }
+
+        compose.onNodeWithText("Nenhum sabor ativo com estoque disponível. Registre uma produção para vender.").assertIsDisplayed()
+        compose.onNodeWithText("🛒 Carrinho vazio. Toque em um sabor acima para adicionar.").assertDoesNotExist()
+    }
 }

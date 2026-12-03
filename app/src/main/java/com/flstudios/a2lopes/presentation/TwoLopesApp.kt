@@ -2,21 +2,23 @@ package com.flstudios.a2lopes.presentation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.*
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.flstudios.a2lopes.R
 import com.flstudios.a2lopes.domain.model.CorrectionType
 import com.flstudios.a2lopes.presentation.backup.BackupScreen
 import com.flstudios.a2lopes.presentation.backup.BackupViewModel
@@ -46,7 +48,8 @@ fun TwoLopesApp(
     corrections: CorrectionViewModel,
     backup: BackupViewModel? = null,
     settings: SettingsViewModel? = null,
-    snackbarHostState: SnackbarHostState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    darkTheme: Boolean = false,
     onRestored: () -> Unit = {}
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(3) }
@@ -84,37 +87,7 @@ fun TwoLopesApp(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Storefront,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Column {
-                            Text(
-                                text = "GelatoStock",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = tabTitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
+                    AppHeaderTitle(tabTitle = tabTitle, darkTheme = darkTheme)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -253,7 +226,14 @@ fun TwoLopesApp(
                         5 -> backup?.let { BackupScreen(it, onRestored) }
                         6 -> settings?.let { vm ->
                             settingsState?.let { state ->
-                                SettingsScreen(state, vm::change, vm::save, vm::reload)
+                                SettingsScreen(
+                                    state = state,
+                                    onChange = vm::change,
+                                    onSave = vm::save,
+                                    onRetry = vm::reload,
+                                    onThemeChange = vm::selectThemeMode,
+                                    onFontScaleChange = vm::selectFontScale
+                                )
                             }
                         }
                     }
@@ -269,4 +249,63 @@ fun TwoLopesApp(
         onConfirm = corrections::confirm,
         onDismiss = corrections::dismiss
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppHeaderTitle(tabTitle: String, darkTheme: Boolean) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        val logoRes = if (darkTheme) {
+            R.drawable.ic_gelatostock_logo_dark
+        } else {
+            R.drawable.ic_gelatostock_logo_light
+        }
+        Image(
+            painter = painterResource(id = logoRes),
+            contentDescription = "Logo GelatoStock",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(10.dp))
+        )
+        Column {
+            Text(
+                text = "GelatoStock",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = tabTitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Header Light", showBackground = true)
+@Composable
+private fun AppHeaderLightPreview() {
+    com.flstudios.a2lopes.ui.theme._2LopesTheme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Box(Modifier.padding(16.dp)) {
+                AppHeaderTitle(tabTitle = "Registro de Vendas", darkTheme = false)
+            }
+        }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Header Dark", showBackground = true)
+@Composable
+private fun AppHeaderDarkPreview() {
+    com.flstudios.a2lopes.ui.theme._2LopesTheme(darkTheme = true) {
+        Surface(color = MaterialTheme.colorScheme.surface) {
+            Box(Modifier.padding(16.dp)) {
+                AppHeaderTitle(tabTitle = "Registro de Vendas", darkTheme = true)
+            }
+        }
+    }
 }

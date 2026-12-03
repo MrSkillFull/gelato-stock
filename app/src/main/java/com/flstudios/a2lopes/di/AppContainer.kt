@@ -32,6 +32,7 @@ class AppContainer(context: Context) {
 
     val flavorDao: FlavorDao by lazy { database.flavorDao() }
     val settingsRepository: com.flstudios.a2lopes.domain.repository.SettingsRepository by lazy { com.flstudios.a2lopes.data.repository.RoomSettingsRepository(database) }
+    val appearanceRepository: com.flstudios.a2lopes.domain.repository.AppearanceRepository by lazy { com.flstudios.a2lopes.data.repository.SharedPreferencesAppearanceRepository(applicationContext) }
     val flavorRepository: FlavorRepository by lazy { RoomFlavorRepository(database) }
     val productionRepository: ProductionRepository by lazy { RoomProductionRepository(database) }
     val stockRepository: StockRepository by lazy { RoomStockRepository(database) }

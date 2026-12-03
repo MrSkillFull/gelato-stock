@@ -31,4 +31,4 @@ Copyright (C) 2026 Fernando Lima — código próprio.
 
 O código e os recursos próprios do GelatoStock são disponibilizados sob **GPL-3.0-only** (GNU GPL versão 3 exclusivamente), na medida dos direitos que o responsável possa licenciar. Veja [LICENSE](LICENSE). Materiais de terceiros mantêm suas licenças e avisos, descritos em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Para contribuir, leia [CONTRIBUTING.md](CONTRIBUTING.md).
+Para contribuir, leia [CONTRIBUTING.md](CONTRIBUTING.md). Para acompanhar o histórico de alterações entre versões, consulte [CHANGELOG.md](CHANGELOG.md).

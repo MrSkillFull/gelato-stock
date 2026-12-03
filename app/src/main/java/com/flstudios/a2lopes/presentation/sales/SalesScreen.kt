@@ -248,112 +248,115 @@ fun SalesScreen(
                 }
             }
 
-            if (state.cart.isEmpty()) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            when {
+                state.cart.isNotEmpty() -> {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        ),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                     ) {
-                        Text(
-                            text = "🛒 Carrinho vazio. Toque em um sabor acima para adicionar.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 200.dp)
+                                .verticalScroll(rememberScrollState())
+                                .padding(14.dp)
+                                .testTag("sale-cart"),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "🛒 Carrinho de Vendas",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            state.cart.values.forEach { line ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${line.product.name}: ${line.quantity} un",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        if (!line.product.active || line.quantity > line.product.available) {
+                                            Text(
+                                                text = "Disponível agora: ${if (line.product.active) line.product.available else 0}. Reduza a quantidade.",
+                                                color = MaterialTheme.colorScheme.error,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
+                                    }
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        TextButton(
+                                            onClick = { onDecrement(line.product.id) },
+                                            enabled = state.editable,
+                                            modifier = Modifier.size(36.dp).semantics { contentDescription = "Diminuir ${line.product.name} no carrinho" }
+                                        ) { Text("−", style = MaterialTheme.typography.titleMedium) }
+                                        TextButton(
+                                            onClick = { onIncrement(line.product.id) },
+                                            enabled = state.editable && line.product.active && line.quantity < line.product.available,
+                                            modifier = Modifier.size(36.dp).semantics { contentDescription = "Adicionar ${line.product.name} no carrinho" }
+                                        ) { Text("+", style = MaterialTheme.typography.titleMedium) }
+                                    }
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                            }
+                        }
                     }
-                }
-            } else {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 200.dp)
-                            .verticalScroll(rememberScrollState())
-                            .padding(14.dp)
-                            .testTag("sale-cart"),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "🛒 Carrinho de Vendas",
+                            text = "Total: ${state.totalUnits} unidades",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        state.cart.values.forEach { line ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "${line.product.name}: ${line.quantity} un",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    if (!line.product.active || line.quantity > line.product.available) {
-                                        Text(
-                                            text = "Disponível agora: ${if (line.product.active) line.product.available else 0}. Reduza a quantidade.",
-                                            color = MaterialTheme.colorScheme.error,
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
-                                    }
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    TextButton(
-                                        onClick = { onDecrement(line.product.id) },
-                                        enabled = state.editable,
-                                        modifier = Modifier.size(36.dp).semantics { contentDescription = "Diminuir ${line.product.name} no carrinho" }
-                                    ) { Text("−", style = MaterialTheme.typography.titleMedium) }
-                                    TextButton(
-                                        onClick = { onIncrement(line.product.id) },
-                                        enabled = state.editable && line.product.active && line.quantity < line.product.available,
-                                        modifier = Modifier.size(36.dp).semantics { contentDescription = "Adicionar ${line.product.name} no carrinho" }
-                                    ) { Text("+", style = MaterialTheme.typography.titleMedium) }
-                                }
-                            }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        val total = state.financialTotal
+                        when {
+                            total.error != null -> Text(
+                                text = total.error,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            total.cents != null -> Text(
+                                text = "R$ ${FlavorRules.priceText(total.cents)}",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            else -> Text(
+                                text = "Valor indisponível",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                         }
                     }
                 }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Total: ${state.totalUnits} unidades",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    val total = state.financialTotal
-                    when {
-                        total.error != null -> Text(
-                            text = total.error,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        total.cents != null -> Text(
-                            text = "R$ ${FlavorRules.priceText(total.cents)}",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        else -> Text(
-                            text = "Valor indisponível",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                !state.loading && state.loadError == null && state.products.isNotEmpty() -> {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        ),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "🛒 Carrinho vazio. Toque em um sabor acima para adicionar.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -373,5 +376,39 @@ fun SalesScreen(
                 )
             }
         }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Sales Empty Light", showBackground = true)
+@Composable
+private fun SalesEmptyPreview() {
+    com.flstudios.a2lopes.ui.theme._2LopesTheme(darkTheme = false) {
+        SalesScreen(
+            state = SalesUiState(catalog = emptyList(), loading = false),
+            onIncrement = {},
+            onDecrement = {},
+            onRegister = {},
+            onRetry = {}
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Sales Dark", showBackground = true)
+@Composable
+private fun SalesDarkPreview() {
+    com.flstudios.a2lopes.ui.theme._2LopesTheme(darkTheme = true) {
+        SalesScreen(
+            state = SalesUiState(
+                catalog = listOf(
+                    SaleProduct(1L, "Morango", 500L, 12L, true),
+                    SaleProduct(2L, "Coco", 550L, 8L, true)
+                ),
+                loading = false
+            ),
+            onIncrement = {},
+            onDecrement = {},
+            onRegister = {},
+            onRetry = {}
+        )
     }
 }
