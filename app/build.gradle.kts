@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.flstudios.a2lopes"
+    namespace = "com.mrskillfull.gelatostock"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.flstudios.gelatostock"
+        applicationId = "com.mrskillfull.gelatostock"
         minSdk = 24
         targetSdk = 37
         versionCode = 5
