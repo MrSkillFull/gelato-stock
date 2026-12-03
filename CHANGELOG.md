@@ -5,7 +5,13 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+
+## [1.2.1] - 2026-12-03
+
+### Corrigido
+-  corrige bug de o aplicativo fechar ao instalar atualizações através da checagem automática.
+
+## [1.2.0] - 2026-12-03
 
 ### Adicionado
 - Logo oficial do GelatoStock no cabeçalho de todas as telas com variantes adaptadas para os temas claro e escuro (`ic_gelatostock_logo_light` e `ic_gelatostock_logo_dark`).
