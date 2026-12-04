@@ -5,6 +5,7 @@ plugins {
 }
 
 android {
+
     namespace = "com.mrskillfull.gelatostock"
     compileSdk {
         version = release(37)
@@ -14,8 +15,8 @@ android {
         applicationId = "com.mrskillfull.gelatostock"
         minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.2.1"
+        versionCode = 6
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

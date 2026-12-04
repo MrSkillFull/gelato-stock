@@ -6,6 +6,11 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 
+## [2.0.0] - 2026-12-03
+
+### modificado
+- atualiza pacotes para refletir a mudança de nome do projeto (2lopes -> gelatostock)
+
 ## [1.2.1] - 2026-12-03
 
 ### Corrigido
@@ -49,6 +54,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Exportação e restauração de backup em JSON (compatível com formatos 1 e 2) com validação transacional de integridade.
 - Suíte de testes unitários e instrumentados para regras de domínio, migrações de banco, repositórios e interface Compose.
 
-[Não lançado]: https://github.com/MrSkillFull/gelato-stock/compare/v1.1.0...HEAD
+[não lançado]: https://github.com/MrSkillFull/gelato-stock/compare/v1.0.0...HEAD
+[2.0.0]: https://github.com/MrSkillFull/gelato-stock/compare/v1.2.1...v2.0.0
+[1.2.1]: https://github.com/MrSkillFull/gelato-stock/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/MrSkillFull/gelato-stock/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/MrSkillFull/gelato-stock/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/MrSkillFull/gelato-stock/releases/tag/v1.0.0
